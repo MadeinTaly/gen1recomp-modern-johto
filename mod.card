@@ -3,7 +3,6 @@ return {
   summary = "The Gen 4 physical/special split for Gold, decided per move instead of per type, plus an AI toggle that gives type-blind trainer classes a type opinion.",
   author = "MadeinTaly",
   -- shown in the manager's detail pane next to the author
-  support = "https://linktr.ee/made_in_taly",
   tags = { "battle", "mechanic", "gen2", "split", "ai" },
   compat = { modApi = 2, games = { "gen2" } },
   differences = {
