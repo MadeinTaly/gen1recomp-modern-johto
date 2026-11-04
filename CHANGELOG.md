@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.1 -- no support link
+
+- The support link is gone from the mod's details and from the README.
+  Nothing else changes.
+
 ## 0.2.0 — AI, and two candidates that turned out to be nothing
 
 - **AI** (off by default) — a second `ai_classes` layer, `JOHTO_TYPE_AWARE`,

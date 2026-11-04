@@ -1,7 +1,7 @@
 {
   "id": "modern_johto",
   "name": "Modern Johto",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "api": 2,
   "games": ["gen2"],
   "entry": "main.lua",
