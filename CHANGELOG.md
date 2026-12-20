@@ -35,13 +35,10 @@
   turn down with it, and `Ai.choose` carries no `pcall` of its own around a
   layer's score function.
 
-- **Two candidates from the original brief did not ship, and are explained
-  in `main.lua` rather than silently dropped:**
+- **Two candidates did not ship:**
 
-  **Critical hits.** The brief that started this release described Gold
-  choosing a critical hit off the species' base Speed, Gen 1's own rule,
-  with the fix being a Gen 3-style stage ladder instead. Gold already runs
-  that ladder: `src/battle/gen2/Damage.lua:11-14` states plainly that the
+  **Critical hits.** The idea was to replace Gen 1's base-Speed rule with a
+  Gen 3-style stage ladder. Gold already runs that ladder: `src/battle/gen2/Damage.lua:11-14` states plainly that the
   base-Speed derivation is Gen 1's, and Gen 2's own mechanic already is the
   chance ladder (`1/15, 1/8, 1/4, 1/3, 1/2`, raised a rung by Focus Energy,
   a high-crit move or Scope Lens — `Damage.lua:26-27`, `:80-95`). That is

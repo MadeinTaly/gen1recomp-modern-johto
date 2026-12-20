@@ -21,7 +21,7 @@ return {
       "only the exceptions are listed: a move whose Gen 4 category already matches its type needs no entry, and the suite fails the build on an entry that agrees with the type rule",
       "a move id this cart does not carry is skipped in silence, so the same table survives a move-adding mod underneath it",
       "AI is a NEW layer, not a patch of Gold's own TYPES pass: TYPES already multiplies a dual-type defender's two matchup rows together correctly (unlike Gen 1's buggy LAYER_3), so patching it would replace a correct function with an identical one and change nothing",
-      "critical hits and an EXP. SHARE toggle were both considered for 0.2.0 and dropped: Gold's crit is already the Gen 3-style stage ladder, not the Gen 1 base-Speed table the brief assumed (src/battle/gen2/Damage.lua:11-14), so there was nothing left to replace",
+      "critical hits and an EXP. SHARE toggle were both considered for 0.2.0 and dropped: Gold's crit is already the Gen 3-style stage ladder, not the Gen 1 base-Speed table, so there was nothing left to replace",
       "this is the Gen 2 counterpart of Modern Kanto, not a replacement: five of that mod's six pieces have no object on Gold, which is why they are two mods and not one",
     },
   },
