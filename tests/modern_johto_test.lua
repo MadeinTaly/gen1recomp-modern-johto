@@ -219,6 +219,50 @@ T.eq(hit("THIEF", "DARK", { species = "DITTO", item = "THICK_CLUB",
 T.eq(hit("THIEF", "DARK", { species = "TESTMON", item = "THICK_CLUB" }),
   physicalHit, "THICK_CLUB does nothing for another species")
 
+-- ------- the table itself
+--
+-- Every entry with its Gen 2 type: it must change the result of a hit, which
+-- an entry that agrees with the type rule cannot do.
+local ENTRIES = {
+  FIRE = { "FIRE_PUNCH", "FLAME_WHEEL", "SACRED_FIRE" },
+  WATER = { "CRABHAMMER", "WATERFALL", "CLAMP" },
+  GRASS = { "RAZOR_LEAF", "VINE_WHIP" },
+  ELECTRIC = { "THUNDERPUNCH", "SPARK" },
+  ICE = { "ICE_PUNCH" },
+  DRAGON = { "OUTRAGE" },
+  DARK = { "CRUNCH", "BITE", "PURSUIT", "THIEF", "FAINT_ATTACK", "BEAT_UP" },
+  NORMAL = { "SWIFT", "TRI_ATTACK", "HYPER_BEAM", "RAZOR_WIND", "SNORE",
+             "HIDDEN_POWER", "SONICBOOM" },
+  FLYING = { "GUST", "AEROBLAST" },
+  POISON = { "ACID", "SLUDGE", "SLUDGE_BOMB", "SMOG" },
+  GROUND = { "MUD_SLAP" },
+  ROCK = { "ANCIENTPOWER" },
+  GHOST = { "SHADOW_BALL", "NIGHT_SHADE" },
+}
+
+local file = assert(io.open(DIR .. "/main.lua", "r"))
+local source = file:read("*a")
+file:close()
+
+local listed = {}
+for id in assert(source:match("local SPLIT = (%b{})")):gmatch('"([%u_]+)"') do
+  listed[id] = true
+end
+for moveType, ids in pairs(ENTRIES) do
+  for _, id in ipairs(ids) do
+    T.check(listed[id], id .. " is in the table")
+    T.check(hit(id, moveType) ~= hit("UNLISTED", moveType),
+      id .. " moves off its type's category")
+    listed[id] = nil
+  end
+end
+T.eq(next(listed), nil, "no entry is missing from this list")
+
+-- A mod-relative require does not resolve in game.
+for name in source:gmatch("require%s*%(?%s*[\"']([^\"']+)") do
+  T.check(name:match("^src%.") ~= nil, "engine module: " .. name)
+end
+
 run.release()
 
 -- ------- AI: a class that never carries the TYPES bit
