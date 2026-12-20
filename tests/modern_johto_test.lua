@@ -55,10 +55,20 @@ T.eq(#run.errors, 0, "loads clean (" .. tostring(run.errors[1]) .. ")")
 
 -- ------- the type boundary, read from the engine rather than restated
 --
--- src/battle/gen2/Damage.lua:71-76. The suite asks the same function the
--- battle asks, so a dataset carrying its own type categories moves both
--- together.
-local TYPES = (Data.type_chart and Data.type_chart.types) or nil
+-- Damage.isPhysical reads the category off the type record and throws when
+-- there is none. The extractor writes one for every Gold type; the fixture
+-- dataset carries no type records, so Gold's are spelled out here.
+local TYPES = {}
+for category, ids in pairs({
+  physical = { "NORMAL", "FIGHTING", "FLYING", "POISON", "GROUND", "ROCK",
+               "BUG", "GHOST", "STEEL" },
+  special = { "FIRE", "WATER", "GRASS", "ELECTRIC", "PSYCHIC_TYPE", "ICE",
+              "DRAGON", "DARK" },
+}) do
+  for _, id in ipairs(ids) do
+    TYPES[id] = { id = id, name = id, category = category }
+  end
+end
 local function typePhysical(t) return Damage.isPhysical(t, TYPES) end
 
 T.check(typePhysical("NORMAL") == true, "the boundary: NORMAL is physical")
@@ -168,7 +178,7 @@ local function chooseWith(data)
                  types = { "NORMAL" } },
     defender = { stats = { defense = 50, specialDefense = 50 },
                  types = { "GRASS" }, hp = 100 },
-    typeChart = { types = Data.type_chart.types,
+    typeChart = { types = TYPES,
                   matchups = Data.type_chart.matchups },
     -- BASIC only: the class runs AI (Ai.choose's flags==0 fast path is
     -- skipped) but never carries the TYPES bit, which is the exact class
