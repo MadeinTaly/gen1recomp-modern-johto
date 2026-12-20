@@ -191,6 +191,12 @@ return function(mod)
     return out
   end
 
+  local DOUBLERS = {
+    THICK_CLUB = { category = "physical",
+                   species = { CUBONE = true, MAROWAK = true } },
+    LIGHT_BALL = { category = "special", species = { PIKACHU = true } },
+  }
+
   mod.hooks:wrap("battle.damage", function(next, c)
     if not opt("split") then return next(c) end
 
@@ -234,6 +240,14 @@ return function(mod)
         local okScreen, screen = pcall(c.battle.screenActive, c.battle,
           c.target, want == "physical")
         if okScreen then newOpts.screen = screen end
+      end
+
+      -- The engine also doubles for THICK_CLUB / LIGHT_BALL by the type rule.
+      local doubler = DOUBLERS[c.user and c.user.item]
+      if doubler and opts.attackDoubled ~= nil then
+        local user = c.user.volatile and c.user.volatile.preTransform or c.user
+        newOpts.attackDoubled = doubler.category == want
+          and doubler.species[user.species] == true
       end
 
       -- The ctx handed on is a copy too: another mod in the chain, or the

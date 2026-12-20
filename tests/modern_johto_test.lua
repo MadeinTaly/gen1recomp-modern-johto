@@ -146,6 +146,79 @@ T.eq(darkRecord and darkRecord.category, categoryBefore,
 T.check(typePhysical("DARK") == false,
   "and every other Dark move is still special")
 
+-- ------- the same split through the engine's own hit
+--
+-- Battle:hitOnce settles the screen and the stat-doubling items from the
+-- move's TYPE before the hook runs, so these drive it rather than a ctx
+-- written by hand.
+local Battle = require("src.battle.gen2.Battle")
+
+local function hit(moveId, moveType, setup)
+  setup = setup or {}
+  local function mon(species, item)
+    return { species = species, item = item, level = 50, hp = 200, maxHp = 200,
+             types = { "NORMAL" }, moves = {},
+             stats = { hp = 200, attack = 100, defense = 100, speed = 100,
+                       specialAttack = 50, specialDefense = 100 } }
+  end
+  local user, target = mon(setup.species or "TESTMON", setup.item), mon("TESTMON")
+  local battle = Battle.new({
+    data = {
+      type_chart = { types = TYPES, matchups = {},
+                     battleRules = require("tests.gen2_battle_rules_fixture")() },
+      pokemon = { TESTMON = { types = { "NORMAL" } } },
+      items = {}, moves = {},
+    },
+    party = { user }, wild = target,
+    random = function(n) return n - 1 end,   -- no critical, top damage roll
+  })
+  if setup.preTransform then
+    battle:volatile(user).preTransform = { species = setup.preTransform }
+  end
+  if setup.screen then
+    battle.screens = battle.screens or {}
+    battle.screens[battle:sideOf(target)] = { [setup.screen] = 5 }
+  end
+  return (battle:hitOnce(user, target,
+    { id = moveId, type = moveType, power = 60, effect = "EFFECT_NORMAL_HIT" },
+    { calculateOnly = true }))
+end
+
+-- Expected numbers come from moves the table does not name, on the same stats.
+local physicalHit, specialHit = hit("TACKLE", "GHOST"), hit("SURF", "DARK")
+T.check(physicalHit > specialHit, "the two columns give different numbers")
+T.eq(hit("CRUNCH", "DARK"), physicalHit, "CRUNCH lands as a physical hit")
+T.eq(hit("SHADOW_BALL", "GHOST"), specialHit, "SHADOW_BALL lands as a special hit")
+
+local behindReflect = hit("TACKLE", "GHOST", { screen = "reflect" })
+T.check(behindReflect < physicalHit, "Reflect is up")
+T.eq(hit("CRUNCH", "DARK", { screen = "reflect" }), behindReflect,
+  "Reflect covers a physical CRUNCH")
+T.eq(hit("CRUNCH", "DARK", { screen = "lightScreen" }), physicalHit,
+  "Light Screen does not")
+T.eq(hit("SHADOW_BALL", "GHOST", { screen = "reflect" }), specialHit,
+  "Reflect does not cover a special SHADOW_BALL")
+T.check(hit("SHADOW_BALL", "GHOST", { screen = "lightScreen" }) < specialHit,
+  "Light Screen does")
+
+local club = { species = "MAROWAK", item = "THICK_CLUB" }
+local ball = { species = "PIKACHU", item = "LIGHT_BALL" }
+local clubHit, ballHit = hit("TACKLE", "GHOST", club), hit("SURF", "DARK", ball)
+T.check(clubHit > physicalHit, "THICK_CLUB doubles Attack")
+T.check(ballHit > specialHit, "LIGHT_BALL doubles Special Attack")
+T.eq(hit("THIEF", "DARK", club), clubHit, "THICK_CLUB doubles a physical THIEF")
+T.eq(hit("ANCIENTPOWER", "ROCK", club), specialHit,
+  "THICK_CLUB leaves a special ANCIENTPOWER alone")
+T.eq(hit("THUNDERPUNCH", "ELECTRIC", ball), physicalHit,
+  "LIGHT_BALL leaves a physical THUNDERPUNCH alone")
+T.eq(hit("SLUDGE_BOMB", "POISON", ball), ballHit,
+  "LIGHT_BALL doubles a special SLUDGE_BOMB")
+T.eq(hit("THIEF", "DARK", { species = "DITTO", item = "THICK_CLUB",
+                            preTransform = "CUBONE" }), clubHit,
+  "a transformed CUBONE keeps its THICK_CLUB")
+T.eq(hit("THIEF", "DARK", { species = "TESTMON", item = "THICK_CLUB" }),
+  physicalHit, "THICK_CLUB does nothing for another species")
+
 run.release()
 
 -- ------- AI: a class that never carries the TYPES bit
