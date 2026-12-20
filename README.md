@@ -54,7 +54,7 @@ other class, `BASIC`-only trainers included, never once asks whether a move
 is resisted or super effective.
 
 `TYPES` itself has no bug to fix: its score function calls
-`Damage.typeMultiplier` (`src/battle/gen2/Damage.lua:115`), which floors one
+`Damage.typeMultiplier` (`src/battle/gen2/Damage.lua`), which floors one
 matchup row into the next, so a dual-type defender's two rows are already
 multiplied together correctly — unlike Gen 1's `LAYER_3`, which Modern
 Kanto patches because `AIGetTypeEffectiveness` there only reads the first
@@ -63,7 +63,7 @@ an identical one: a registry write that validates, lints, packs and ships,
 and changes nothing at all.
 
 So this mod registers a second, independent layer, `JOHTO_TYPE_AWARE`, under
-the `ai_classes` registry (`Ai.layersFor`, `src/battle/gen2/Ai.lua:1570`).
+the `ai_classes` registry (`Ai.layersFor`, `src/battle/gen2/Ai.lua`).
 It runs for any class whose AI word has *any* bit set, and its first check is
 whether the class already carries the `TYPES` bit — if it does, the layer
 gets out of the way rather than scoring the same move twice. Where it does
@@ -76,14 +76,14 @@ and a throw inside the AI takes the enemy's whole turn down with it.
 
 **Critical hits.** Gen 1 rolls a critical off the species' base Speed; Gen 3
 onward uses a stage ladder instead, and that was the plan for a third
-toggle. Gold already runs the ladder. `src/battle/gen2/Damage.lua:11-14`
-says so directly — the base-Speed derivation is credited to Gen 1 only, and
+toggle. Gold already runs the ladder. In
+`src/battle/gen2/Damage.lua` the chance never looks at base Speed:
 Gen 2's own mechanic *is* the chance ladder (`1/15, 1/8, 1/4, 1/3, 1/2`,
 raised a rung by Focus Energy, a high-crit move or Scope Lens —
-`Damage.lua:26-27`, `:80-95`). That is the same shape as Ruby's own ladder
+`Damage.criticalLevel`). That is the same shape as Ruby's own ladder
 (`1/16, 1/8, 1/4, 1/3, 1/2`) off the same stages; the 15-versus-16 gap is an
 8-bit roll against a 256 one, not a different mechanic. The `battle.crit`
-hook does fire on Gold (`Battle.lua:1040`), but there is no base-Speed table
+hook does fire on Gold (`Battle:hitOnce`), but there is no base-Speed table
 left under it to replace, so a toggle here would have shipped green and
 changed nothing.
 
@@ -142,7 +142,7 @@ which is the coarse per-type change this mod exists not to be.
 counts as physical or special *for them* is decided after the hook returns,
 from the type rule, and there is no seam there. With `SPLIT` on, Counter still
 answers a Crunch as though it were special. Everything else — the damage, the
-stat stages, the critical rules, Reflect and Light Screen — follows the move's
+stat stages, the critical rules, Reflect and Light Screen, Thick Club and Light Ball — follows the move's
 own category.
 
 ## The table
