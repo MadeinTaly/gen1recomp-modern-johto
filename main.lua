@@ -133,7 +133,32 @@ local function splitContext(ctx)
 end
 
 -- ------- AI
---
+
+-- Damage without a type multiplier: the target's type can only block it.
+local FLAT_DAMAGE = {
+  EFFECT_STATIC_DAMAGE = true, EFFECT_LEVEL_DAMAGE = true,
+  EFFECT_SUPER_FANG = true, EFFECT_PSYWAVE = true,
+  EFFECT_COUNTER = true, EFFECT_MIRROR_COAT = true, EFFECT_OHKO = true,
+}
+
+-- These two never read the type chart, immunities included.
+local TYPELESS = { EFFECT_FUTURE_SIGHT = true, EFFECT_BEAT_UP = true }
+
+-- The x10 multiplier the hit will really get, which for these effects is not
+-- the one the move's own type gives.
+local function matchupFor(view, def)
+  if TYPELESS[def.effect] then return 10 end
+  local context = view.context or {}
+  if def.effect == "EFFECT_HIDDEN_POWER" then
+    local rolled = (context.smart or {}).hiddenPowerMatchup
+    if rolled then return rolled end
+  end
+  local matchup = Damage.typeMultiplier(def.type,
+    (view.defender or {}).types or {}, (context.typeChart or {}).matchups)
+  if FLAT_DAMAGE[def.effect] and matchup ~= 0 then return 10 end
+  return matchup
+end
+
 -- A new layer rather than a patch of Gold's TYPES pass, which is correct but
 -- only runs for classes whose AI word has the TYPES bit. A layer without a
 -- `flag` runs for every class that has any AI; this one steps aside where
@@ -142,10 +167,7 @@ local function aiScore(view, def, score)
   if not def or (def.power or 0) <= 0 then return score end
   if Ai.has(view.flags, "TYPES") then return score end
 
-  local chart = (view.context and view.context.typeChart) or {}
-  local defenderTypes = (view.defender and view.defender.types) or {}
-  local matchup = Damage.typeMultiplier(def.type, defenderTypes, chart.matchups)
-
+  local matchup = matchupFor(view, def)
   if matchup == 0 then return score + 10 end   -- immune
   if matchup > 10 then return score - 1 end    -- super effective
   if matchup < 10 then return score + 1 end    -- resisted

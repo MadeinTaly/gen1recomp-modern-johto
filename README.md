@@ -68,7 +68,9 @@ It runs for any class whose AI word has *any* bit set, and its first check is
 whether the class already carries the `TYPES` bit — if it does, the layer
 gets out of the way rather than scoring the same move twice. Where it does
 run, its numbers are `TYPES`' own: dismiss what is immune, encourage what is
-super effective, discourage what is resisted. Wrapped in `pcall`, because
+super effective, discourage what is resisted. The matchup is the one the hit
+will really get: Hidden Power by its rolled type, fixed damage only by
+immunity, Future Sight and Beat Up by no type at all. Wrapped in `pcall`, because
 `Ai.choose` carries no `pcall` of its own around a layer's score function,
 and a throw inside the AI takes the enemy's whole turn down with it.
 

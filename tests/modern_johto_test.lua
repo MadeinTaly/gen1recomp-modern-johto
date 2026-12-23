@@ -333,6 +333,44 @@ T.check(aiDataOn.gen2AiClasses and aiDataOn.gen2AiClasses.JOHTO_TYPE_AWARE
   ~= nil, "the JOHTO_TYPE_AWARE layer is in the merged ai_classes registry")
 T.eq(chooseWith(aiDataOn), "FIRE_MOVE",
   "with AI on, a BASIC-only class still prefers the super effective move")
+
+-- Moves whose hit does not follow their own type's row, scored by Ai.choose
+-- against a neutral move at the base score.
+local function scoreOf(effect, moveType, defenderTypes, smart)
+  local defs = { A = { id = "A", type = moveType, power = 40, effect = effect } }
+  local _, scores = Ai.choose({
+    moves = { { id = "A", pp = 10 } }, moveDef = function(id) return defs[id] end,
+    attacker = { level = 50, stats = { attack = 50, specialAttack = 50 }, types = {} },
+    defender = { stats = { defense = 50, specialDefense = 50 },
+                 types = defenderTypes, hp = 100 },
+    typeChart = { types = TYPES, matchups = {
+      { attacker = "GHOST", defender = "PSYCHIC_TYPE", multiplier = 20 },
+      { attacker = "GHOST", defender = "NORMAL", multiplier = 0 },
+      { attacker = "NORMAL", defender = "ROCK", multiplier = 5 },
+      { attacker = "NORMAL", defender = "GHOST", multiplier = 0 },
+      { attacker = "PSYCHIC_TYPE", defender = "DARK", multiplier = 0 },
+      { attacker = "DARK", defender = "GHOST", multiplier = 20 },
+    } },
+    flags = Ai.FLAGS.BASIC, smart = smart, data = aiDataOn,
+  })
+  return scores[1] - Ai.BASE_SCORE
+end
+local HIT = "EFFECT_NORMAL_HIT"
+T.eq(scoreOf(HIT, "GHOST", { "PSYCHIC_TYPE" }), -1, "an ordinary hit is encouraged")
+T.eq(scoreOf("EFFECT_LEVEL_DAMAGE", "GHOST", { "PSYCHIC_TYPE" }), 0,
+  "NIGHT_SHADE gains nothing from a weakness")
+T.eq(scoreOf("EFFECT_LEVEL_DAMAGE", "GHOST", { "NORMAL" }), 10,
+  "but an immune target still stops it")
+T.eq(scoreOf("EFFECT_STATIC_DAMAGE", "NORMAL", { "ROCK" }), 0,
+  "SONICBOOM loses nothing to a resistance")
+T.eq(scoreOf("EFFECT_OHKO", "NORMAL", { "ROCK" }), 0,
+  "a one-hit KO loses nothing to a resistance")
+T.eq(scoreOf("EFFECT_FUTURE_SIGHT", "PSYCHIC_TYPE", { "DARK" }), 0,
+  "FUTURE_SIGHT lands on a Dark target")
+T.eq(scoreOf("EFFECT_BEAT_UP", "DARK", { "GHOST" }), 0,
+  "BEAT_UP has no super effective hit")
+T.eq(scoreOf("EFFECT_HIDDEN_POWER", "NORMAL", { "GHOST" },
+  { hiddenPowerMatchup = 20 }), -1, "HIDDEN_POWER is read by its rolled type")
 aiRunOn.release()
 
 -- At the shipped default (off): the layer is never registered, so the same
