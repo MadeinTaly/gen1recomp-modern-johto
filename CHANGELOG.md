@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.3.0 -- see the category, and a fairer AI
+
+Checked by the test suite, not yet played through in the game: if something looks
+wrong, open an issue.
+
+- **SHOW CATEGORY**, on by default: with SPLIT on, the move menu says PHYSICAL,
+  SPECIAL or STATUS for the selected move. Not in the wide layout with the
+  extended HUD, and a disabled move keeps the cart's box.
+- AI: fixed damage, one-hit knockouts, Counter, Mirror Coat, Future Sight, Beat Up
+  and Hidden Power are no longer judged by the type printed on the move.
+- Other mods can ask for a move's category: `exports.moveCategory(data, moveId)`.
+
 ## 0.2.1 -- no support link
 
 - The support link is gone from the mod's details and from the README.
