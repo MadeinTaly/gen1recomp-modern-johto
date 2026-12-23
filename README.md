@@ -43,6 +43,20 @@ option is read per damage roll, so turning it back off restores the cart's
 own numbers without a restart. `AI` is a registry write (see below), so it
 takes effect on the next launch, the way Modern Kanto's own AI row does.
 
+With `SPLIT` on, the move menu shows `PHYSICAL/`, `SPECIAL/` or `STATUS/` for
+the selected move, in place of the `TYPE/` label above its type. It is drawn
+from the engine's `battle.overlay` hook. A disabled move keeps the cart's box,
+and so does the wide layout with the extended HUD, where the box is moved by
+an offset the hook is not given.
+
+Other mods can ask for the category in force (the type's own with `SPLIT` off):
+
+```lua
+local johto = mod.find("modern_johto")
+local category = johto and johto.exports.moveCategory(game.data, "CRUNCH")
+-- "physical", "special", "status", or nil for an unknown move
+```
+
 ## AI — coverage, not a correction
 
 Gold's trainer AI scores every move it knows and picks the lowest score

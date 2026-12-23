@@ -258,6 +258,69 @@ for moveType, ids in pairs(ENTRIES) do
 end
 T.eq(next(listed), nil, "no entry is missing from this list")
 
+-- ------- the category in the move menu
+--
+-- BattleState:drawScene is the engine's own caller of battle.overlay.
+love = love or require("tests.love_stub")
+local BattleState = require("src.ui.gen2.BattleState")
+local Chrome = require("src.ui.gen2.Chrome")
+
+local MENU_DATA = {
+  type_chart = { types = TYPES },
+  moves = {
+    CRUNCH = { type = "DARK", power = 80 },
+    SHADOW_BALL = { type = "GHOST", power = 80 },
+    SURF = { type = "WATER", power = 95 },
+    TACKLE = { type = "NORMAL", power = 35 },
+    GROWL = { type = "NORMAL", power = 0 },
+    BIDE = { type = "NORMAL", power = 0, effect = "EFFECT_BIDE" },
+    ODD = { type = "NO_SUCH_TYPE", power = 40 },
+  },
+}
+
+local function overlayFor(moveId, fields)
+  local screen = setmetatable({
+    phase = "moves", moveIndex = 2, game = { data = MENU_DATA },
+    battle = { player = { moves = { { id = "ODD" }, { id = moveId } } },
+               moveDisabled = function() return false end },
+  }, { __index = BattleState })
+  for k, v in pairs(fields or {}) do screen[k] = v end
+  local out = {}
+  local print, fill = Chrome.printThrough, Chrome.paletteFill
+  Chrome.printThrough = function(text, x, y)
+    out[#out + 1] = ("%s@%d,%d"):format(text, x, y)
+  end
+  Chrome.paletteFill = function(x, y, w, h)
+    out[#out + 1] = ("fill@%d,%d,%d,%d"):format(x, y, w, h)
+  end
+  local ok, err = pcall(screen.drawScene, screen, function() end)
+  Chrome.printThrough, Chrome.paletteFill = print, fill
+  T.check(ok, "the scene draws: " .. tostring(err))
+  return table.concat(out, " ")
+end
+
+local FILL = "fill@8,72,72,8 "
+T.eq(overlayFor("CRUNCH"), FILL .. "PHYSICAL/@1,9", "CRUNCH reads PHYSICAL")
+T.eq(overlayFor("SHADOW_BALL"), FILL .. "SPECIAL/@1,9", "SHADOW_BALL reads SPECIAL")
+T.eq(overlayFor("SURF"), FILL .. "SPECIAL/@1,9", "an unlisted move reads its type's")
+T.eq(overlayFor("GROWL"), FILL .. "STATUS/@1,9", "GROWL reads STATUS")
+T.eq(overlayFor("ODD"), "", "an unknown type draws nothing")
+T.eq(overlayFor("CRUNCH", { phase = "menu" }), "", "only in the move menu")
+T.eq(overlayFor("CRUNCH", { bottomUIVisible = function() return false end }),
+  "", "nothing over a hidden box")
+T.eq(overlayFor("CRUNCH", { extendedHUD = function() return true end }), "",
+  "nothing where the docked HUD has moved the box")
+T.eq(overlayFor("CRUNCH", { battle = {
+  player = { moves = { { id = "ODD" }, { id = "CRUNCH" } } },
+  moveDisabled = function() return true end } }), "",
+  "a disabled move keeps the cart's own box")
+
+local category = run.loader.exports.modern_johto.moveCategory
+T.eq(category(MENU_DATA, "CRUNCH"), "physical", "exported: CRUNCH")
+T.eq(category(MENU_DATA, "TACKLE"), "physical", "exported: TACKLE")
+T.eq(category(MENU_DATA, "BIDE"), "physical", "exported: BIDE is not status")
+T.eq(category(MENU_DATA, "MISSING"), nil, "exported: unknown move")
+
 -- A mod-relative require does not resolve in game.
 for name in source:gmatch("require%s*%(?%s*[\"']([^\"']+)") do
   T.check(name:match("^src%.") ~= nil, "engine module: " .. name)
@@ -383,6 +446,9 @@ T.check(aiDataOff.gen2AiClasses == nil
 T.eq(chooseWith(aiDataOff), "NORMAL_MOVE",
   "at the shipped default, the BASIC-only class has no type opinion and " ..
   "falls to the deterministic tie-break")
+T.eq(overlayFor("CRUNCH"), "", "with SPLIT off the move menu is the cart's own")
+T.eq(aiRunOff.loader.exports.modern_johto.moveCategory(MENU_DATA, "CRUNCH"),
+  "special", "and the export answers by type")
 aiRunOff.release()
 
 T.finish("modern_johto")

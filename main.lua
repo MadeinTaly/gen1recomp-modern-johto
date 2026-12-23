@@ -7,6 +7,8 @@
 
 local Damage = require("src.battle.gen2.Damage")
 local Ai = require("src.battle.gen2.Ai")
+local Chrome = require("src.ui.gen2.Chrome")
+local WideBattle = require("src.ui.gen2.WideBattle")
 
 -- Only the moves whose Gen 4 category differs from what their Gen 2 type
 -- implies; the suite rejects an entry that agrees with its type. An id this
@@ -132,6 +134,40 @@ local function splitContext(ctx)
   return newCtx
 end
 
+-- ------- the category on screen
+
+-- "physical", "special" or "status"; nil for a move this data cannot answer.
+local function moveCategory(data, moveId, split)
+  local def = data and data.moves and data.moves[moveId]
+  if not def then return nil end
+  -- Bide deals damage but carries no power.
+  if (def.power or 0) <= 0 and def.effect ~= "EFFECT_BIDE" then
+    return "status"
+  end
+  if split and CATEGORY_OF[moveId] then return CATEGORY_OF[moveId] end
+  local types = data.type_chart and data.type_chart.types
+  if not (types and types[def.type]) then return nil end
+  return Damage.isPhysical(def.type, types) and "physical" or "special"
+end
+
+-- Takes the place of "TYPE/" at (1,9) in the move info box, the one free row
+-- wide enough for the word.
+local function drawCategory(screen)
+  if screen.phase ~= "moves" or screen.captureScreen
+    or not screen:bottomUIVisible() then return end
+  -- The docked HUD moves the box by an offset the hook is not given.
+  if WideBattle.docked(screen) then return end
+  local move = screen:playerMoves()[screen.moveIndex]
+  if not move or screen.battle:moveDisabled(screen.battle.player, move.id) then
+    return
+  end
+  local category = moveCategory(screen.game.data, move.id, true)
+  if not category then return end
+  -- Without a shader the text has no background of its own.
+  Chrome.paletteFill(8, 72, 72, 8)
+  Chrome.printThrough(category:upper() .. "/", 1, 9, Chrome.DEFAULT_BOX_PALETTE)
+end
+
 -- ------- AI
 
 -- Damage without a type multiplier: the target's type can only block it.
@@ -198,6 +234,16 @@ return function(mod)
     local ok, corrected = pcall(splitContext, ctx)
     return next(ok and corrected or ctx)
   end)
+
+  mod.hooks:wrap("battle.overlay", function(next, screen)
+    next(screen)
+    if opt("split") then drawCategory(screen) end
+  end)
+
+  -- For other mods: the category in force, so the type's own with SPLIT off.
+  mod.exports.moveCategory = function(data, moveId)
+    return moveCategory(data, moveId, opt("split"))
+  end
 
   -- A registry write, so AI applies on the next launch.
   if opt("ai") then
