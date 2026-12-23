@@ -1,5 +1,7 @@
 # gen1recomp-modern-johto
 
+![Modern Johto title card: the moves that become physical and the ones that become special under the per-move split](docs/cover.png)
+
 Two switchable pieces for **Pokémon Gold**, on
 [Gen1Recomp](https://github.com/bryanthaboi/gen1recomp):
 
