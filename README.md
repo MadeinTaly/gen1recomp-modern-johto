@@ -32,9 +32,10 @@ is the honest state, not a bug.
 | Row | Values | Meaning |
 | --- | --- | --- |
 | `SPLIT` | on / off | decide a move's physical/special category per move, the Gen 4 way |
+| `SHOW CATEGORY` | on / off | with `SPLIT` on, the move menu names the category of the selected move. On by default |
 | `AI` | on / off | a trainer class with no TYPES bit reads type effectiveness anyway |
 
-Both **off by default**, because both change the balance. The cart is not
+`SPLIT` and `AI` are **off by default**, because both change the balance. The cart is not
 *wrong* about which stat Crunch uses, or about which trainers weigh type —
 it is only older than the answer, or was never told to look.
 
@@ -43,7 +44,7 @@ option is read per damage roll, so turning it back off restores the cart's
 own numbers without a restart. `AI` is a registry write (see below), so it
 takes effect on the next launch, the way Modern Kanto's own AI row does.
 
-With `SPLIT` on, the move menu shows `PHYSICAL/`, `SPECIAL/` or `STATUS/` for
+With `SPLIT` and `SHOW CATEGORY` on, the move menu shows `PHYSICAL/`, `SPECIAL/` or `STATUS/` for
 the selected move, in place of the `TYPE/` label above its type. It is drawn
 from the engine's `battle.overlay` hook. A disabled move keeps the cart's box,
 and so does the wide layout with the extended HUD, where the box is moved by

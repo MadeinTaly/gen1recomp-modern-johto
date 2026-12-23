@@ -315,6 +315,14 @@ T.eq(overlayFor("CRUNCH", { battle = {
   moveDisabled = function() return true end } }), "",
   "a disabled move keeps the cart's own box")
 
+-- SHOW CATEGORY is on by default; off, the cart's own box is back
+local live = run.loader.modOptions.modern_johto
+live.category = false
+T.eq(overlayFor("CRUNCH"), "", "SHOW CATEGORY off draws nothing")
+live.category = true
+T.eq(overlayFor("CRUNCH"), FILL .. "PHYSICAL/@1,9", "and on again it is back")
+live.category = nil
+
 local category = run.loader.exports.modern_johto.moveCategory
 T.eq(category(MENU_DATA, "CRUNCH"), "physical", "exported: CRUNCH")
 T.eq(category(MENU_DATA, "TACKLE"), "physical", "exported: TACKLE")

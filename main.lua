@@ -219,6 +219,7 @@ end
 return function(mod)
   mod.options:define({
     { key = "split", label = "SPLIT", type = "toggle", default = false },
+    { key = "category", label = "SHOW CATEGORY", type = "toggle", default = true },
     { key = "ai", label = "AI", type = "toggle", default = false },
   })
 
@@ -237,7 +238,7 @@ return function(mod)
 
   mod.hooks:wrap("battle.overlay", function(next, screen)
     next(screen)
-    if opt("split") then drawCategory(screen) end
+    if opt("split") and opt("category") ~= false then drawCategory(screen) end
   end)
 
   -- For other mods: the category in force, so the type's own with SPLIT off.

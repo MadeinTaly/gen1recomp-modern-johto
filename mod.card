@@ -8,6 +8,7 @@ return {
   differences = {
     added = {
       "SPLIT (off by default): a move's physical/special category decided per move, the Gen 4 way, instead of from its type -- the Dark moves above all, since Dark is a special type whose moves are nearly all physical in Gen 4",
+      "SHOW CATEGORY (on by default): with SPLIT on, the move menu names the category of the selected move -- PHYSICAL, SPECIAL or STATUS",
       "AI (off by default): a second ai_classes layer that gives type effectiveness an opinion for any trainer class Gold never gave the TYPES bit to, without double-counting a class that already has it",
     },
     changed = {
